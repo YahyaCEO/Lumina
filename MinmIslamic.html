@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Minimal Islamic - Dark</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Switching to Work Sans for a more geometric "Stack Sans" look, and Noto Sans Arabic -->
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* CUSTOM MINIMAL STYLES - DARK THEME */
+        body {
+            /* Stack Sans Notch fallback stack */
+            font-family: 'Stack Sans Notch', 'Work Sans', -apple-system, sans-serif; 
+            background-color: #000000;
+            color: #FFFFFF;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        
+        .arabic-text {
+            font-family: 'Noto Sans Arabic', sans-serif;
+        }
+
+        /* Tasbeeh Button Animation */
+        .tasbeeh-btn {
+            transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+            /* Ensure border is visible in dark mode */
+            border-color: #FFFFFF; 
+            background-color: #000000;
+        }
+        .tasbeeh-btn:active {
+            transform: scale(0.95);
+            background-color: #1a1a1a; /* Subtle highlight on press */
+        }
+
+        /* Custom Ripple for dark mode (white ripple) */
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        .ripple:after {
+            content: "";
+            display: block;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, #FFF 10%, transparent 10.01%);
+            background-repeat: no-repeat;
+            background-position: 50%;
+            transform: scale(10, 10);
+            opacity: 0;
+            transition: transform .5s, opacity 1s;
+        }
+        .ripple:active:after {
+            transform: scale(0, 0);
+            opacity: .2;
+            transition: 0s;
+        }
+
+        /* Scrollbar hiding */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* View Management */
+        .screen {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+        }
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col justify-between selection:bg-white selection:text-black">
+
+    <!-- Main Content Area -->
+    <main class="flex-1 relative overflow-hidden flex flex-col">
+        
+        <!-- SCREEN 1: TASBEEH -->
+        <div id="tasbeeh-screen" class="screen active p-6">
+            <div class="flex-1 flex flex-col items-center justify-center space-y-16">
+                
+                <!-- Counter Button -->
+                <button id="counter-btn" class="tasbeeh-btn ripple relative w-72 h-72 rounded-full border-[3px] flex items-center justify-center z-10 select-none outline-none focus:outline-none">
+                    <span id="count-display" class="text-8xl font-light tracking-tighter">0</span>
+                </button>
+
+                <!-- Instructions / Reset -->
+                <div class="text-center space-y-4 opacity-60">
+                    <p class="text-xs uppercase tracking-[0.2em] font-medium">Tap to Count</p>
+                    <!-- Direct Reset Button (No Alert) -->
+                    <button id="reset-btn" class="px-6 py-3 text-xs uppercase tracking-[0.2em] border border-white/30 rounded-full hover:bg-white hover:text-black transition-colors">
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: QUOTES -->
+        <div id="quotes-screen" class="screen p-8">
+            <div class="flex-1 flex flex-col items-center justify-center text-center relative">
+                
+                <!-- Quote Container -->
+                <div id="quote-container" class="transition-opacity duration-300 ease-in-out opacity-100 max-w-md">
+                    <p id="quote-arabic" class="arabic-text text-4xl font-bold mb-8 leading-relaxed" dir="rtl">
+                        <!-- Arabic Quote Here -->
+                    </p>
+                    <p id="quote-english" class="text-lg font-light leading-relaxed mb-12 opacity-90">
+                        <!-- English Quote Here -->
+                    </p>
+                    <div class="w-12 h-[1px] bg-white/50 mx-auto"></div>
+                </div>
+
+                <!-- Navigation Arrows -->
+                <div class="absolute inset-0 flex justify-between items-center pointer-events-none">
+                    <button id="prev-quote" class="pointer-events-auto p-4 opacity-30 hover:opacity-100 transition-opacity -ml-4 active:scale-90">
+                        <i data-lucide="chevron-left" class="w-8 h-8 stroke-white"></i>
+                    </button>
+                    <button id="next-quote" class="pointer-events-auto p-4 opacity-30 hover:opacity-100 transition-opacity -mr-4 active:scale-90">
+                        <i data-lucide="chevron-right" class="w-8 h-8 stroke-white"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation (Dark Mode) -->
+    <nav class="border-t border-white/10 bg-black shrink-0 safe-area-pb">
+        <div class="flex justify-around items-center h-20">
+            <!-- Nav Item: Tasbeeh -->
+            <button onclick="switchTab('tasbeeh')" class="nav-item flex flex-col items-center justify-center w-full h-full space-y-2 active group" data-target="tasbeeh">
+                <div class="relative">
+                    <i data-lucide="circle" class="w-6 h-6 stroke-1 stroke-white group-[.active]:fill-white transition-all duration-300"></i>
+                </div>
+                <span class="text-[10px] uppercase tracking-widest text-white/50 group-[.active]:text-white transition-colors">Tasbeeh</span>
+            </button>
+            
+            <!-- Nav Item: Quotes -->
+            <button onclick="switchTab('quotes')" class="nav-item flex flex-col items-center justify-center w-full h-full space-y-2 group" data-target="quotes">
+                <div class="relative">
+                    <i data-lucide="quote" class="w-6 h-6 stroke-1 stroke-white group-[.active]:fill-white transition-all duration-300"></i>
+                </div>
+                <span class="text-[10px] uppercase tracking-widest text-white/50 group-[.active]:text-white transition-colors">Quotes</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // --- DATA ---
+        const quotes = [
+            { "arabic": "إِنَّ مَعَ الْعُسْرِ يُسْرًا", "english": "Verily, with hardship comes ease." },
+            { "arabic": "فَاذْكُرُونِي أَذْكُرْكُمْ", "english": "So remember Me; I will remember you." },
+            { "arabic": "وَاللَّهُ يُحِبُّ الصَّابِرِينَ", "english": "And Allah loves the steadfast." },
+            { "arabic": "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", "english": "Allah does not burden a soul beyond that it can bear." },
+            { "arabic": "رَبِّ زِدْنِي عِلْمًا", "english": "My Lord, increase me in knowledge." }
+        ];
+
+        // --- STATE ---
+        let currentCount = parseInt(localStorage.getItem('tasbeeh_count') || '0');
+        let currentQuoteIndex = 0;
+
+        // --- ELEMENTS ---
+        const countDisplay = document.getElementById('count-display');
+        const counterBtn = document.getElementById('counter-btn');
+        const quoteArabic = document.getElementById('quote-arabic');
+        const quoteEnglish = document.getElementById('quote-english');
+        const quoteContainer = document.getElementById('quote-container');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // --- INITIALIZATION ---
+        lucide.createIcons();
+        updateCountDisplay();
+        renderQuote();
+
+        // --- TASBEEH LOGIC ---
+        counterBtn.addEventListener('click', (e) => {
+            // Prevent double firing if needed
+            e.preventDefault();
+            currentCount++;
+            updateCountDisplay();
+            saveCount();
+            triggerHaptic();
+            
+            // Slight animation re-trigger for visual feedback
+            countDisplay.style.transform = "scale(1.1)";
+            setTimeout(() => countDisplay.style.transform = "scale(1)", 100);
+        });
+
+        // Fixed Reset Logic: No confirm dialog, immediate action
+        resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent bubbling
+            currentCount = 0;
+            updateCountDisplay();
+            saveCount();
+            triggerHaptic();
+        });
+
+        function updateCountDisplay() {
+            countDisplay.innerText = currentCount;
+        }
+
+        function saveCount() {
+            localStorage.setItem('tasbeeh_count', currentCount);
+        }
+
+        function triggerHaptic() {
+            if (navigator.vibrate) navigator.vibrate(5);
+        }
+
+        // --- QUOTES LOGIC ---
+        document.getElementById('next-quote').addEventListener('click', () => changeQuote(1));
+        document.getElementById('prev-quote').addEventListener('click', () => changeQuote(-1));
+
+        function changeQuote(direction) {
+            quoteContainer.style.opacity = '0';
+            setTimeout(() => {
+                currentQuoteIndex += direction;
+                if (currentQuoteIndex >= quotes.length) currentQuoteIndex = 0;
+                if (currentQuoteIndex < 0) currentQuoteIndex = quotes.length - 1;
+                renderQuote();
+                quoteContainer.style.opacity = '1';
+            }, 200);
+        }
+
+        function renderQuote() {
+            const q = quotes[currentQuoteIndex];
+            quoteArabic.innerText = q.arabic;
+            quoteEnglish.innerText = q.english;
+        }
+
+        // --- NAVIGATION LOGIC ---
+        function switchTab(tabName) {
+            // Update Styling
+            document.querySelectorAll('.nav-item').forEach(el => {
+                if (el.dataset.target === tabName) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+
+            // Update Screen
+            document.querySelectorAll('.screen').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-screen`).classList.add('active');
+            
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
